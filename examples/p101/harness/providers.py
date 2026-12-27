@@ -1,12 +1,13 @@
 """Local tool providers. Each reads or writes one kind of record."""
-import csv
 import json
 import os
+import re
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 from .models import ParamSpec, ToolResult, ToolSpec
+from .tables import MalformedTable, read_table
 
 PAGE_SIZE = 50
 
@@ -16,12 +17,18 @@ MONTH = ParamSpec("month", str, r"\d{4}-(0[1-9]|1[0-2])")
 
 
 class CsvProvider:
-    """Read tools backed by CSV files: rows that equal all arguments are returned."""
+    """Read tools backed by CSV files: rows that equal all arguments are returned.
+
+    Equipment names are translated to standard ids before filtering, so a record filed under
+    another system's name cannot be missed.
+    """
 
     TOOLS: tuple[ToolSpec, ...] = ()
 
-    def __init__(self, data_dir: Path, page_size: int = PAGE_SIZE) -> None:
+    def __init__(self, data_dir: Path, aliases: Mapping[str, str],
+                 page_size: int = PAGE_SIZE) -> None:
         self._data_dir = data_dir
+        self._aliases = aliases
         self._page_size = page_size
 
     def specs(self) -> Sequence[ToolSpec]:
@@ -31,11 +38,30 @@ class CsvProvider:
     def invoke(self, tool: str, args: Mapping[str, Any],
                idempotency_key: str | None = None) -> ToolResult:
         """Read the source of a tool and report how fresh and how complete the answer is."""
-        source = next(spec.source for spec in self.TOOLS if spec.name == tool)
+        spec = next(spec for spec in self.TOOLS if spec.name == tool)
+        source = spec.source
         meta = json.loads((self._data_dir / "sources.json").read_text(encoding="utf-8"))
         as_of = meta["sources"][source]["as_of"]
-        with open(self._data_dir / f"{source}.csv", encoding="utf-8", newline="") as f:
-            rows = [r for r in csv.DictReader(f) if all(r[k] == v for k, v in args.items())]
+        try:
+            table = read_table(self._data_dir / f"{source}.csv")
+        except MalformedTable as error:
+            return ToolResult("error", source, as_of, message=str(error))
+        for row in table:
+            if (name := row.get("equipment_id")) is None:
+                continue
+            standard = self._aliases.get(name.strip().casefold())
+            if standard is None:
+                return ToolResult("error", source, as_of, message=(
+                    f"unregistered equipment name {name[:40]!r} in {source}"))
+            if name != standard:
+                row.update(equipment_id=standard, source_name=name)
+        for number, row in enumerate(table, 1):  # a key nobody can match must not vanish
+            for param in spec.params:
+                if param.pattern and not re.fullmatch(param.pattern, row[param.name]):
+                    return ToolResult("error", source, as_of, message=(
+                        f"unreadable {param.name} {row[param.name][:40]!r} "
+                        f"in {source} record {number}"))
+        rows = [r for r in table if all(r[k] == v for k, v in args.items())]
         if not rows:
             return ToolResult("empty", source, as_of, message="no matching rows")
         page = rows[:self._page_size]
@@ -68,7 +94,7 @@ class WorkOrderProvider:
     """Creates work orders in a JSON file. Repeating an idempotency key creates nothing."""
 
     SPEC = ToolSpec("create_work_order", "Create a maintenance work order",
-                    (EQUIPMENT_ID, MONTH, ParamSpec("duration_days", int)),
+                    (EQUIPMENT_ID, MONTH, ParamSpec("duration_days", int, bounds=(1, 31))),
                     "equipment_id", "work_orders", writes=True)
 
     def __init__(self, path: Path) -> None:

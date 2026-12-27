@@ -11,7 +11,7 @@ from support import QUESTION, HarnessCase
 HISTORY = "P-101,2031-03-12,5.8,caution,4"
 STANDBY = "P-102,2031-03-12,2.1,normal,3"
 PLAN = "U11,2031-04,900,2"
-PARTS = "P-101,bearing,4,2,21"
+PARTS = "PUMP-101,bearing,4,2,21"
 
 BAD_VALUES = [  # file, row, replacement, expected reason
     ("production_plan", PLAN, f"{PLAN}\nU11,2031-04,900,20", "one production plan row, got 2"),
@@ -27,10 +27,10 @@ BAD_VALUES = [  # file, row, replacement, expected reason
     ("maintenance", "5.8,caution", "5.8,", "required field missing or unreadable"),
     ("production_plan", PLAN, "U11,2031-04,900,-1", "stoppable_days is out of range"),
     ("production_plan", PLAN, "U11,2031-04,900,32", "stoppable_days is out of range"),
-    ("spare_parts", PARTS, "P-101,bearing,-1,2,21", "stock is out of range"),
-    ("spare_parts", PARTS, "P-101,bearing,4,0,21", "required_qty is out of range"),
-    ("spare_parts", PARTS, "P-101,bearing,4,2,-1", "lead_time_days is out of range"),
-    ("spare_parts", PARTS, "P-101,,4,2,21", "required field missing or unreadable"),
+    ("spare_parts", PARTS, "PUMP-101,bearing,-1,2,21", "stock is out of range"),
+    ("spare_parts", PARTS, "PUMP-101,bearing,4,0,21", "required_qty is out of range"),
+    ("spare_parts", PARTS, "PUMP-101,bearing,4,2,-1", "lead_time_days is out of range"),
+    ("spare_parts", PARTS, "PUMP-101,,4,2,21", "required field missing or unreadable"),
 ]
 
 
@@ -82,7 +82,7 @@ class ValueTest(HarnessCase):
 
     def test_old_inspection_in_a_fresh_extract(self):
         self.edit_text("maintenance.csv", HISTORY, "P-101,2031-01-02,5.8,caution,4")
-        self.edit_text("maintenance.csv", "P-101,2031-02-10", "P-101,2029-02-10")
+        self.edit_text("maintenance.csv", "P101,2031-02-10", "P101,2029-02-10")
         self.assertIn("maintenance history: latest inspection 2031-01-02 is 72 days old",
                       self.reasons())
 
@@ -93,7 +93,7 @@ class ValueTest(HarnessCase):
 
     def test_inspection_on_the_last_allowed_day_and_old_history(self):
         self.edit_text("maintenance.csv", STANDBY, "P-102,2031-02-13,2.1,normal,3")
-        self.edit_text("maintenance.csv", "P-101,2031-02-10", "P-101,2029-02-10")
+        self.edit_text("maintenance.csv", "P101,2031-02-10", "P101,2029-02-10")
         self.assertEqual(self.answer().verdict, Verdict.CONDITIONAL)
 
     def test_latest_inspection_is_chosen_by_date_not_text(self):

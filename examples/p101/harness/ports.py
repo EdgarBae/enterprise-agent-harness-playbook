@@ -91,7 +91,7 @@ class AuditLog(Protocol):
 
     def record(self, *, trace_id: str, actor: str, event: str, tool: str = "",
                args: Mapping[str, Any] | None = None, outcome: str = "",
-               detail: str = "") -> None:
+               detail: str = "", on_behalf_of: str = "") -> None:
         """Append one record or raise AuditUnavailable."""
 
     def entries(self) -> list[dict[str, Any]]:

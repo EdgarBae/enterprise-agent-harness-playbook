@@ -1,9 +1,11 @@
 equipment_id,part,stock,required_qty,lead_time_days
-P-101,shaft seal assembly,2,1,30
-P-101,bearing,4,2,21
+PUMP-101,shaft seal assembly,2,1,30
+PUMP-101,bearing,4,2,21
 E-201,gasket set,0,1,60
 E-202,tube plug kit,6,4,30
 K-301,suction valve,3,2,45
 P-401,impeller,2,1,30
 C-401,filter element,5,2,14
 E-501,seal kit,3,1,20
+M-601,drive belt,3,1,20
+MIXER-601,gear set,0,1,60

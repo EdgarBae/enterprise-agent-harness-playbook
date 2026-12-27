@@ -9,7 +9,8 @@
       "P-401": "booster pump",
       "P-402": "booster standby pump",
       "C-401": "air blower",
-      "E-501": "recovery heat exchanger"
+      "E-501": "recovery heat exchanger",
+      "M-601": "dosing mixer"
     },
     "process": {"U11": "feed unit", "U12": "cooling unit", "U13": "compression unit", "U14": "boosting unit", "U15": "recovery unit"},
     "product": {"PR-A": "fictional product A", "PR-B": "fictional product B", "PR-C": "fictional product C", "PR-D": "fictional product D", "PR-E": "fictional product E"}
@@ -23,6 +24,7 @@
     {"from": "P-401", "type": "part_of", "to": "U14"},
     {"from": "P-402", "type": "part_of", "to": "U14"},
     {"from": "C-401", "type": "part_of", "to": "U14"},
+    {"from": "M-601", "type": "part_of", "to": "U14"},
     {"from": "E-501", "type": "part_of", "to": "U15"},
     {"from": "U14", "type": "makes", "to": "PR-D"},
     {"from": "U15", "type": "makes", "to": "PR-E"},

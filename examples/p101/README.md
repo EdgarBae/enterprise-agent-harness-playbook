@@ -43,9 +43,9 @@ Runtime files (demo signing key, approvals, work orders, audit log) are created 
 |---|---|---|
 | 1. Authenticate | `identity.py` | Checks a signed, short-lived token. It carries only identity: roles and units are looked up on every request, so revoking access works at once |
 | 2. Route | `router.py` | Recognizes the kind of question and exposes only the tools for it |
-| 3. Resolve context | `knowledge.py` | Maps the name to one pump, then finds its process unit, its standby, and the decision rules |
+| 3. Resolve context | `knowledge.py` | Maps the name in the question to one pump, then finds its process unit, its standby, and the decision rules |
 | 4. Plan | `planner.py`, `runtime.py` | The planner proposes calls and sees the results. The loop stops at a limit |
-| 5. Call tools | `gateway.py`, `policy.py` | For every call: known tool, visible, valid arguments, role, unit, audit record. Then it runs |
+| 5. Call tools | `gateway.py`, `policy.py` | For every call: known tool, visible, valid arguments, role, unit, audit record. Then it runs. Records filed under another system's name, such as `PUMP-101`, are matched to the same pump, and an unregistered name is reported instead of skipped |
 | 6. Verify and decide | `verification.py` | Rejects evidence that is missing, denied, stale, future-dated, truncated, contradictory, or impossible. The age of the inspection and the age of the data are checked separately. The verdict comes from written rules, never from the planner |
 | 7. Approve | `runtime.py`, `approvals.py` | A write waits for a different, authorized person. Before it runs, permissions and evidence are checked again. Requesters and approvers see the evidence only if they may read each source today |
 | 8. Record | `audit.py` | Sign-in failures, tool calls, approval steps, and audit reads go into a hash-chained log. If the log cannot be written, the call does not run |
@@ -92,6 +92,9 @@ One thing to watch: many agent SDKs run tools themselves. If you use one, regist
 - **No real sign-in.** `--user` issues a demo token for any name. Single sign-on goes there.
 - **No language model,** so it says nothing about how well a model would plan or explain.
 - **One domain, matched by patterns.** It understands questions about maintaining one piece of equipment next month, in English. It does not understand negation: "do not take P-101 down next month" is read as the same question. Equipment numbers are recognized by shape, such as `P-101`, so an unusual format can be missed.
+- **Fixed month and duration.** It always answers for next month and the registered maintenance days. "The month after next" and "for 20 days" in a question are ignored.
+- **Standby health is vibration only.** A standby marked "out of service" still counts as healthy if its vibration is low.
+- **No time limit on the planner.** Steps and tool calls are limited, but a planner that never returns blocks the run.
 - **No row-level or field-level masking.** Access is by tool and process unit. Names and relationships of equipment are visible to every signed-in user.
 - **No locking.** Two approvals at the same moment are not protected. Two separate requests for the same job can both be approved.
 - **Limited tamper evidence.** The log shows edits, but not removal of the last records, and someone with write access to `.state/` could rebuild it or change what a stored approval request displays. Production systems need storage outside the application's control.

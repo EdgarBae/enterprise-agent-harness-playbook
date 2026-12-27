@@ -102,6 +102,7 @@ def run(args: argparse.Namespace) -> int:
         for e in entries:
             print(f"{e.get('seq', '?'):>3} {str(e.get('time', ''))[:19]} "
                   f"{e.get('trace_id', ''):<12} {e.get('actor', ''):<10} "
+                  f"{'for ' + e['on_behalf_of'] if e.get('on_behalf_of') else '':<12} "
                   f"{e.get('event', ''):<22} {e.get('tool', '')} {e.get('outcome', '')} "
                   f"{e.get('detail', '')}".rstrip())
         print("Chain: intact" if ok else f"Chain: BROKEN at record {bad}")

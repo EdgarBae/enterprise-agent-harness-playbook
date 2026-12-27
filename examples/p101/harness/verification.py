@@ -3,6 +3,7 @@
 The verdict is computed here from verified results. Nothing a planner says can set it.
 """
 import sys
+from calendar import monthrange
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -30,7 +31,7 @@ REQUIRED_FIELDS = {
     "get_production_plan": {"stoppable_days": int},
 }
 UNBOUNDED = sys.float_info.max  # still rejects infinity; nan fails every comparison
-RANGES = {"vibration_mm_s": (0, UNBOUNDED), "est_days": (1, UNBOUNDED), "stoppable_days": (0, 31),
+RANGES = {"vibration_mm_s": (0, UNBOUNDED), "est_days": (1, UNBOUNDED), "stoppable_days": (0, None),
           "stock": (0, UNBOUNDED), "required_qty": (1, UNBOUNDED), "lead_time_days": (0, UNBOUNDED)}
 
 
@@ -68,14 +69,19 @@ def _latest(result: ToolResult) -> Mapping[str, Any]:
     return max(result.data, key=lambda row: date.fromisoformat(row["inspected_on"]))
 
 
-def _contradiction(call: ToolCall, rows: Sequence[Mapping[str, Any]]) -> str | None:
+def _contradiction(call: ToolCall, rows: Sequence[Mapping[str, Any]],
+                   month: str) -> str | None:
     """Why well-formed rows still cannot be true or cannot be told apart, or None."""
+    days = monthrange(*map(int, month.split("-")))[1]  # a None bound means this many
     for row in rows:
         for name, value in call.args.items():
             if row.get(name) != value:
                 return f"row for another {name}"
         for name, parse in REQUIRED_FIELDS[call.tool].items():
-            if name in RANGES and not RANGES[name][0] <= parse(row[name]) <= RANGES[name][1]:
+            if name not in RANGES:
+                continue
+            low, high = RANGES[name]
+            if not low <= parse(row[name]) <= (days if high is None else high):
                 return f"{name} is out of range: {row[name]!r}"
     if call.tool == "get_production_plan" and len(rows) != 1:
         return f"expected one production plan row, got {len(rows)}"
@@ -84,9 +90,12 @@ def _contradiction(call: ToolCall, rows: Sequence[Mapping[str, Any]]) -> str | N
             return "duplicate part rows"
     if call.tool == "get_maintenance":
         newest = max(date.fromisoformat(row["inspected_on"]) for row in rows)
-        same_day = [r for r in rows if date.fromisoformat(r["inspected_on"]) == newest]
+        same_day = [{k: v for k, v in r.items() if k != "source_name"} for r in rows
+                    if date.fromisoformat(r["inspected_on"]) == newest]
         if any(row != same_day[0] for row in same_day):
             return f"different records dated {newest}"
+        if int(same_day[0]["est_days"]) > days:  # older jobs may have been longer
+            return f"est_days is out of range: {same_day[0]['est_days']!r}"
     return None
 
 
@@ -193,12 +202,15 @@ class Verifier:
         if max(dates) > today:
             return (f"dated {max(dates)}, after the business date {today}",
                     "Check the business date and the load time of the {label}.")
+        if max(dates) > dates[0]:
+            return (f"inspection dated {max(dates)}, after the load date {dates[0]}",
+                    "Check the dates and the load time of the {label}.")
         age = (today - dates[0]).days
         allowed = self._sources[result.source]["max_age_days"]
         if age > allowed:
             return (f"stale data ({age} days old, {allowed} allowed)",
                     "Refresh the {label} and ask again.")
-        if reason := _contradiction(call, result.data):
+        if reason := _contradiction(call, result.data, context.month):
             return reason, "Fix the {label} records."
         if call.tool == "get_maintenance":  # a fresh load can still carry an old inspection
             inspected = date.fromisoformat(_latest(result)["inspected_on"])
@@ -220,7 +232,7 @@ class Verifier:
             head = f"spare part {part}: stock {stock}, required {need}"
             if stock >= need:
                 findings.append(Finding(Verdict.FEASIBLE, head, basis=basis))
-            elif lead <= days_left:
+            elif lead < days_left:  # arriving on the 1st is not before next month
                 findings.append(Finding(
                     Verdict.CONDITIONAL, f"{head}, lead time {lead} days",
                     f"Order {part} now and confirm delivery before next month.", basis))

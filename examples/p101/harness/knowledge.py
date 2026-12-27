@@ -1,11 +1,12 @@
 """Domain knowledge from JSON: equipment names, relations and rules."""
-import csv
 import json
 import re
 from collections.abc import Mapping
 from copy import deepcopy
 from pathlib import Path
 from typing import Any
+
+from .tables import read_table
 
 
 # Optional digits, letters, optional hyphen, three digits, plus any suffix.
@@ -17,8 +18,16 @@ class JsonKnowledgeStore:
 
     def __init__(self, ontology_path: Path, names_path: Path) -> None:
         self._ontology = json.loads(ontology_path.read_text(encoding="utf-8"))
-        with open(names_path, encoding="utf-8", newline="") as f:
-            self._names = list(csv.DictReader(f))
+        self._names = read_table(names_path)
+        self._aliases: dict[str, str] = {}
+        for row in self._names:
+            standard = self._aliases.setdefault(row["alias"].strip().casefold(), row["standard_id"])
+            if standard != row["standard_id"]:
+                raise ValueError(f"alias {row['alias']!r} names two equipment")
+
+    def aliases(self) -> Mapping[str, str]:
+        """Every name any system uses, case folded, to the standard equipment id."""
+        return dict(self._aliases)
 
     def find_equipment(self, question: str) -> dict[str, str]:
         """Return {standard id: alias as listed} for every name found in the text."""
@@ -31,8 +40,7 @@ class JsonKnowledgeStore:
 
     def unknown_tags(self, question: str) -> list[str]:
         """Tokens shaped like equipment tags that are not a registered name."""
-        known = {row["alias"].upper() for row in self._names}
-        return [tag for tag in TAG.findall(question) if tag.upper() not in known]
+        return [tag for tag in TAG.findall(question) if tag.casefold() not in self._aliases]
 
     def unit_of(self, resource_id: str) -> str | None:
         """A process unit is its own unit; equipment belongs to one through part_of."""

@@ -1,5 +1,5 @@
 equipment_id,inspected_on,vibration_mm_s,status,est_days
-P-101,2031-02-10,3.9,watch,4
+P101,2031-02-10,3.9,watch,4
 P-101,2031-03-12,5.8,caution,4
 P-102,2031-03-12,2.1,normal,3
 E-201,2031-03-08,1.4,fouling increasing,5
@@ -9,3 +9,4 @@ P-401,2031-03-09,3.1,caution,4
 P-402,2031-03-09,6.0,worn coupling,3
 C-401,2031-01-20,1.5,normal,1
 E-501,2031-03-09,1.1,normal,3
+M-601,2031-03-09,1.2,normal,1

@@ -102,12 +102,12 @@ class RulesTest(HarnessCase):
         self.assertEqual(self.verdict(), Verdict.NOT_FEASIBLE)
 
     def test_late_part_that_arrives_in_time(self):
-        self.edit_text("spare_parts.csv", "assembly,2,1,30", "assembly,0,1,17")
+        self.edit_text("spare_parts.csv", "assembly,2,1,30", "assembly,0,1,16")
         answer = self.harness.ask(self.token(), QUESTION)
         self.assertEqual(answer.verdict, Verdict.CONDITIONAL)
         self.assertIn("Order shaft seal assembly now and confirm delivery before next month.",
                       answer.next_actions)
-        self.edit_text("spare_parts.csv", "assembly,0,1,17", "assembly,0,1,18")
+        self.edit_text("spare_parts.csv", "assembly,0,1,16", "assembly,0,1,17")
         self.assertEqual(self.verdict(), Verdict.NOT_FEASIBLE)
 
 

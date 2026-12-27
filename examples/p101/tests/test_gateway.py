@@ -20,7 +20,7 @@ class GatewayTest(HarnessCase):
         super().setUp()
         knowledge = JsonKnowledgeStore(ROOT / "knowledge" / "ontology.json",
                                        self.data / "equipment_names.csv")
-        self.provider = MaintenanceProvider(self.data)
+        self.provider = MaintenanceProvider(self.data, knowledge.aliases())
         self.gateway = ToolGateway(
             [self.provider, WorkOrderProvider(self.state / "work_orders.json")],
             RolePolicy(self.data / "policy.json", knowledge),

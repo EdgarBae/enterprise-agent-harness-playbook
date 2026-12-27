@@ -28,7 +28,7 @@ class AuditTest(HarnessCase):
         edited = [original[0], original[1].replace('"planner"', '"manager"'), *original[2:]]
         for lines, bad in ((edited, 2), (original[:1] + original[2:], 2),
                            ([original[0], "not json"], 2)):
-            path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
             self.assertEqual(self.harness.read_audit(self.token("auditor"))[1], (False, bad))
 
     def test_no_token_in_the_log(self):

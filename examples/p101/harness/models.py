@@ -49,6 +49,7 @@ class ParamSpec:
     name: str
     type: type
     pattern: str | None = None
+    bounds: tuple[int, int] | None = None
 
 
 @dataclass(frozen=True)
@@ -170,7 +171,11 @@ class RunLimits:
     max_tool_calls: int = 8
 
 
+def canonical(value: Any) -> str:
+    """The one JSON form used for hashing and for writing the audit log."""
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
 def digest(value: Any) -> str:
     """SHA-256 of the canonical JSON form of a value."""
-    text = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+    return hashlib.sha256(canonical(value).encode("utf-8")).hexdigest()

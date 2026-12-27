@@ -140,7 +140,8 @@ class Harness:
         if not decision.allowed:
             self._make_stale(approver, request, trace_id,
                              f"requester is no longer authorised: {decision.reason}")
-        _, current = self._evaluate(requester, request.question, self._business_date, trace_id)
+        _, current = self._evaluate(requester, request.question, self._business_date, trace_id,
+                                    approver.user_id)
         if current is None or fingerprint(current) != request.evidence_fingerprint:
             self._make_stale(approver, request, trace_id, "the evidence has changed")
         if (dict(request.args) != current.work_order
@@ -262,8 +263,19 @@ class Harness:
                            tool=request.tool, args=request.args, outcome=request.id,
                            detail=detail)
 
+    def _try_record(self, principal: Principal, actor: str, trace_id: str, event: str,
+                    detail: str) -> None:
+        """Note something that read and changed nothing, so it may go unrecorded."""
+        try:
+            self._audit.record(trace_id=trace_id, actor=actor or principal.user_id,
+                               on_behalf_of=principal.user_id if actor else "", event=event,
+                               detail=detail)
+        except AuditUnavailable:
+            pass
+
     def _evaluate(self, principal: Principal, question: str, today: date,
-                  trace_id: str | None = None) -> tuple[Answer, Assessment | None]:
+                  trace_id: str | None = None, actor: str = ""
+                  ) -> tuple[Answer, Assessment | None]:
         """Route, resolve names, run the planning loop, verify and decide."""
         trace_id = trace_id or secrets.token_hex(6)
         month = next_month(today).strftime("%Y-%m")
@@ -276,11 +288,7 @@ class Harness:
                           verdict, reasons, tuple(actions), evidence, tuple(steps))
 
         def cannot(reason: str, action: str) -> tuple[Answer, None]:
-            try:
-                self._audit.record(trace_id=trace_id, actor=principal.user_id,
-                                   event="question.unresolved", detail=reason)
-            except AuditUnavailable:
-                pass  # nothing was read or changed, so the answer can still be given
+            self._try_record(principal, actor, trace_id, "question.unresolved", reason)
             finding = Finding(Verdict.CANNOT_DECIDE, reason, action)
             return answer(Verdict.CANNOT_DECIDE, (finding,), [action]), None
 
@@ -309,7 +317,7 @@ class Harness:
                                   self._knowledge.standby_for(equipment_id),
                                   self._knowledge.rules(), today)
 
-        results, stopped = self._plan(principal, context, matched.tools, trace_id, steps)
+        results, stopped = self._plan(principal, context, matched.tools, trace_id, steps, actor)
         evidence = tuple({"source": r.source, "tool": c.tool, "label": LABELS.get(c.tool, c.tool),
                           "args": dict(c.args), "status": r.status, "returned": r.returned,
                           "total": r.total, "as_of": r.as_of} for c, r in results)
@@ -323,7 +331,7 @@ class Harness:
                       actions or ["Register the maintenance schedule."], evidence), assessment
 
     def _plan(self, principal: Principal, context: QuestionContext, visible: tuple[str, ...],
-              trace_id: str, steps: list[str]
+              trace_id: str, steps: list[str], actor: str
               ) -> tuple[list[tuple[ToolCall, ToolResult]], str | None]:
         """Ask the planner for calls until it stops or a limit is reached."""
         specs = [self._gateway.spec(name) for name in visible]
@@ -335,13 +343,15 @@ class Harness:
                 calls = [plain_call(c)
                          for c in islice(proposed, self._limits.max_tool_calls + 1)]
             except Exception as error:
-                return results, f"planner failed: {type(error).__name__}"
+                problem = f"planner failed: {type(error).__name__}"
+                self._try_record(principal, actor, trace_id, "planner.failed", problem)
+                return results, problem
             if not calls:
                 return results, None
             if len(results) + len(calls) > self._limits.max_tool_calls:
                 return results, f"run limit reached: more than {self._limits.max_tool_calls} tool calls"
             for call in calls:
-                result = self._gateway.call(principal, call, visible, trace_id)
+                result = self._gateway.call(principal, call, visible, trace_id, actor)
                 results.append((call, result))
                 steps.append(f"plan step {step}: {call.tool}"
                              f"({', '.join(f'{k}={v}' for k, v in call.args.items())})"

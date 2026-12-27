@@ -40,7 +40,8 @@ def build_harness(state_dir: Path, *, data_dir: Path = ROOT / "data",
     knowledge = JsonKnowledgeStore(knowledge_path, data_dir / "equipment_names.csv")
     policy = RolePolicy(data_dir / "policy.json", knowledge)
     audit = JsonlAuditLog(state_dir / "audit.jsonl", clock)
-    providers = [MaintenanceProvider(data_dir), PlanningProvider(data_dir),
+    providers = [MaintenanceProvider(data_dir, knowledge.aliases()),
+                 PlanningProvider(data_dir, knowledge.aliases()),
                  WorkOrderProvider(state_dir / "work_orders.json")]
     return Harness(identity=build_identity(state_dir, data_dir, clock), policy=policy,
                    knowledge=knowledge, planner=planner or RulePlanner(),
