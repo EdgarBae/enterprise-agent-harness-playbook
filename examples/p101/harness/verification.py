@@ -2,6 +2,7 @@
 
 The verdict is computed here from verified results. Nothing a planner says can set it.
 """
+import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -13,12 +14,24 @@ Results = Sequence[tuple[ToolCall, ToolResult]]
 
 LABELS = {"get_maintenance": "maintenance history", "get_spare_parts": "spare part stock",
           "get_production_plan": "production plan"}
+
+
+def _text(value: object) -> str:
+    """A field that must not be blank."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("blank field")
+    return value
+
+
 REQUIRED_FIELDS = {
     "get_maintenance": {"inspected_on": date.fromisoformat, "vibration_mm_s": float,
-                        "status": str, "est_days": int},
-    "get_spare_parts": {"part": str, "stock": int, "required_qty": int, "lead_time_days": int},
+                        "status": _text, "est_days": int},
+    "get_spare_parts": {"part": _text, "stock": int, "required_qty": int, "lead_time_days": int},
     "get_production_plan": {"stoppable_days": int},
 }
+UNBOUNDED = sys.float_info.max  # still rejects infinity; nan fails every comparison
+RANGES = {"vibration_mm_s": (0, UNBOUNDED), "est_days": (1, UNBOUNDED), "stoppable_days": (0, 31),
+          "stock": (0, UNBOUNDED), "required_qty": (1, UNBOUNDED), "lead_time_days": (0, UNBOUNDED)}
 
 
 @dataclass(frozen=True)
@@ -52,7 +65,29 @@ def standby_read(context: QuestionContext) -> ToolCall | None:
 
 
 def _latest(result: ToolResult) -> Mapping[str, Any]:
-    return max(result.data, key=lambda row: row["inspected_on"])
+    return max(result.data, key=lambda row: date.fromisoformat(row["inspected_on"]))
+
+
+def _contradiction(call: ToolCall, rows: Sequence[Mapping[str, Any]]) -> str | None:
+    """Why well-formed rows still cannot be true or cannot be told apart, or None."""
+    for row in rows:
+        for name, value in call.args.items():
+            if row.get(name) != value:
+                return f"row for another {name}"
+        for name, parse in REQUIRED_FIELDS[call.tool].items():
+            if name in RANGES and not RANGES[name][0] <= parse(row[name]) <= RANGES[name][1]:
+                return f"{name} is out of range: {row[name]!r}"
+    if call.tool == "get_production_plan" and len(rows) != 1:
+        return f"expected one production plan row, got {len(rows)}"
+    if call.tool == "get_spare_parts":
+        if len({row["part"].strip().casefold() for row in rows}) != len(rows):
+            return "duplicate part rows"
+    if call.tool == "get_maintenance":
+        newest = max(date.fromisoformat(row["inspected_on"]) for row in rows)
+        same_day = [r for r in rows if date.fromisoformat(r["inspected_on"]) == newest]
+        if any(row != same_day[0] for row in same_day):
+            return f"different records dated {newest}"
+    return None
 
 
 def _window(context: QuestionContext, history: ToolResult, plan: ToolResult) -> tuple[int, int]:
@@ -67,8 +102,8 @@ def window_is_short(context: QuestionContext, results: Results) -> bool:
           if call in base_reads(context) and result.status == "ok"}
     try:
         stoppable, needed = _window(context, ok["get_maintenance"], ok["get_production_plan"])
-    except (KeyError, ValueError):
-        return False
+    except (KeyError, IndexError, TypeError, ValueError):
+        return False  # unusable data is for the verifier to name, not for the planner to trip on
     return stoppable < needed
 
 
@@ -125,21 +160,22 @@ class Verifier:
             label = LABELS[call.tool]
             if call == standby_read(context):
                 label = f"standby {context.standby_id} {label}"
-            if problem := self._problem(call, result, context.business_date):
+            if problem := self._problem(call, result, context):
                 reason, action = problem
                 found.append(Finding(Verdict.CANNOT_DECIDE, f"{label}: {reason}",
                                      action.format(label=label)))
         return found
 
     def _problem(self, call: ToolCall, result: ToolResult | None,
-                 today: date) -> tuple[str, str] | None:
+                 context: QuestionContext) -> tuple[str, str] | None:
         """(reason, next action) if the result cannot be used."""
+        today = context.business_date
         if result is None:
             return "was not retrieved", "Check the planner: it never asked for the {label}."
         if result.status == "denied":
             return (f"access denied ({result.message})",
                     "Request access to the {label} or ask someone who has it.")
-        if result.status == "empty":
+        if result.status == "empty" or (result.status == "ok" and not result.data):
             return "0 rows", "Ask the data owner whether the {label} has been registered."
         if result.status != "ok":
             return (f"retrieval failed ({result.message})",
@@ -162,6 +198,15 @@ class Verifier:
         if age > allowed:
             return (f"stale data ({age} days old, {allowed} allowed)",
                     "Refresh the {label} and ask again.")
+        if reason := _contradiction(call, result.data):
+            return reason, "Fix the {label} records."
+        if call.tool == "get_maintenance":  # a fresh load can still carry an old inspection
+            inspected = date.fromisoformat(_latest(result)["inspected_on"])
+            age = (today - inspected).days
+            allowed = context.rules["inspection_age"]["max_days"]
+            if age > allowed:
+                return (f"latest inspection {inspected} is {age} days old, {allowed} allowed",
+                        "Inspect again and record it in the {label}.")
         return None
 
     @staticmethod

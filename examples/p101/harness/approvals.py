@@ -28,7 +28,7 @@ class FileApprovalStore:
         if record is None:
             return None
         record["verdict"] = Verdict(record["verdict"])
-        for name in ("conditions", "findings", "evidence_summary"):
+        for name in ("conditions", "findings", "evidence_summary", "evidence_calls"):
             record[name] = tuple(record[name])
         return ApprovalRequest(**record)
 

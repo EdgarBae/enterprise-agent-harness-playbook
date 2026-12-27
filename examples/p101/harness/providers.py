@@ -87,6 +87,8 @@ class WorkOrderProvider:
                   if self._path.exists() else [])
         order = next((o for o in orders if o["idempotency_key"] == idempotency_key), None)
         message = "existing order returned"
+        if order is not None and any(order.get(k) != v for k, v in args.items()):
+            raise ValueError("this key already belongs to another order")
         if order is None:
             order = {"order_id": f"WO-{len(orders) + 1:04d}",
                      "idempotency_key": idempotency_key, **args}

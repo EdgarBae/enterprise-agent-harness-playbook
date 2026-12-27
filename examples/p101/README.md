@@ -28,7 +28,9 @@ python -m unittest discover -s tests
 | `ask --user planner_u13` | Everything about P-101 is outside this user's units |
 | `ask --user former_employee` | Authentication fails |
 | `ask` with `11P101` instead of `P-101` | The same answer: it is the operations name for the same pump |
-| `ask --as-of 2031-04-05` | `CANNOT_DECIDE`: the inspection history is too old |
+| `ask --as-of 2031-04-05` | `CANNOT_DECIDE`: the inspection data was loaded too long ago |
+| `ask` about `C-401` | `CANNOT_DECIDE`: the data was loaded this month, but the last inspection is older than 30 days |
+| `ask` about `E-501` | `CANNOT_DECIDE`: the production plan has two rows that disagree |
 | `approve --user planner` | Refused: requesters cannot approve their own request |
 | `approve` twice | The second one is refused, and only one work order exists |
 | Edit a line in `.state/audit.jsonl`, then `audit` | The chain is reported as broken at that record |
@@ -44,8 +46,8 @@ Runtime files (demo signing key, approvals, work orders, audit log) are created 
 | 3. Resolve context | `knowledge.py` | Maps the name to one pump, then finds its process unit, its standby, and the decision rules |
 | 4. Plan | `planner.py`, `runtime.py` | The planner proposes calls and sees the results. The loop stops at a limit |
 | 5. Call tools | `gateway.py`, `policy.py` | For every call: known tool, visible, valid arguments, role, unit, audit record. Then it runs |
-| 6. Verify and decide | `verification.py` | Rejects evidence that is missing, denied, stale, future-dated, or truncated. The verdict comes from written rules, never from the planner |
-| 7. Approve | `runtime.py`, `approvals.py` | A write waits for a different, authorized person. Before it runs, permissions and evidence are checked again |
+| 6. Verify and decide | `verification.py` | Rejects evidence that is missing, denied, stale, future-dated, truncated, contradictory, or impossible. The age of the inspection and the age of the data are checked separately. The verdict comes from written rules, never from the planner |
+| 7. Approve | `runtime.py`, `approvals.py` | A write waits for a different, authorized person. Before it runs, permissions and evidence are checked again. Requesters and approvers see the evidence only if they may read each source today |
 | 8. Record | `audit.py` | Sign-in failures, tool calls, approval steps, and audit reads go into a hash-chained log. If the log cannot be written, the call does not run |
 | 9. Evaluate | `evaluate.py`, `eval/cases.json` | Replays fixed cases and compares verdict, sources used, and content |
 
@@ -92,8 +94,10 @@ One thing to watch: many agent SDKs run tools themselves. If you use one, regist
 - **One domain, matched by patterns.** It understands questions about maintaining one piece of equipment next month, in English. It does not understand negation: "do not take P-101 down next month" is read as the same question. Equipment numbers are recognized by shape, such as `P-101`, so an unusual format can be missed.
 - **No row-level or field-level masking.** Access is by tool and process unit. Names and relationships of equipment are visible to every signed-in user.
 - **No locking.** Two approvals at the same moment are not protected. Two separate requests for the same job can both be approved.
-- **Limited tamper evidence.** The log shows edits, but not removal of the last records, and someone with write access to `.state/` could rebuild it. Production systems need storage outside the application's control.
+- **Limited tamper evidence.** The log shows edits, but not removal of the last records, and someone with write access to `.state/` could rebuild it or change what a stored approval request displays. Production systems need storage outside the application's control.
 - **No memory, metrics, token accounting, or rate limits.** The architecture document describes them, and this example does not implement them.
+- **Rule and policy files are trusted.** Their values are not checked, so a negative margin would be applied as written. Review changes to them like code.
+- **One standby.** If several are registered, only the first is considered.
 - **No safety decision.** The rules are illustrations, not engineering guidance.
 
 ## Files

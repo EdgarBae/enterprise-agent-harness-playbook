@@ -36,6 +36,11 @@ def preview(args: Mapping) -> str:
             f"{args['duration_days']} days")
 
 
+def evidence_calls(assessment: Assessment) -> tuple[dict, ...]:
+    """The reads a decision rests on, in a form that can be stored and authorised again."""
+    return tuple({"tool": c.tool, "args": dict(c.args)} for c, _ in assessment.used)
+
+
 class Harness:
     """Every public method takes a token. A user name is never accepted as proof."""
 
@@ -88,6 +93,7 @@ class Harness:
             evidence_summary=tuple(
                 f"{LABELS[c.tool]} {json.dumps(dict(c.args))}: {res.status}, as of {res.as_of}"
                 for c, res in assessment.used),
+            evidence_calls=evidence_calls(assessment),
             question=question, business_date=today.isoformat(), verdict=answer.verdict,
             conditions=conditions, evidence_fingerprint=fingerprint(assessment),
             created_at=now.isoformat(), expires_at=(now + APPROVAL_TTL).isoformat())
@@ -100,9 +106,15 @@ class Harness:
         principal = self._authenticate(token)
         trace_id = secrets.token_hex(6)
         request = self._find_request(principal, request_id, trace_id)
-        if principal.user_id != request.requester:
+        if principal.user_id == request.requester:
+            decision = self._policy.authorize(
+                principal, self._gateway.spec(WRITE_TOOL), request.args)
+            if not decision.allowed:
+                self._refuse(principal, request, trace_id, NotPermitted(decision.reason))
+        else:
             self._check_approver(principal, request, trace_id)
         self._check_args(principal, request, trace_id)
+        self._check_evidence(principal, request, trace_id)
         self._note(principal, request, "approval.reviewed", trace_id)
         return replace(request, preview=preview(request.args))
 
@@ -118,11 +130,12 @@ class Harness:
         # Written before anything changes: without an audit log the request stays pending.
         self._note(approver, request, "approval.attempt", trace_id)
         self._check_args(approver, request, trace_id)
+        self._check_evidence(approver, request, trace_id)
         try:
             requester = self._identity.lookup(request.requester)
         except AuthenticationError as error:
             self._make_stale(approver, request, trace_id, f"requester is now an {error}")
-        decision = self._policy.authorize(requester, self._gateway.spec(request.tool),
+        decision = self._policy.authorize(requester, self._gateway.spec(WRITE_TOOL),
                                           request.args)
         if not decision.allowed:
             self._make_stale(approver, request, trace_id,
@@ -130,6 +143,11 @@ class Harness:
         _, current = self._evaluate(requester, request.question, self._business_date, trace_id)
         if current is None or fingerprint(current) != request.evidence_fingerprint:
             self._make_stale(approver, request, trace_id, "the evidence has changed")
+        if (dict(request.args) != current.work_order
+                or request.evidence_calls != evidence_calls(current)):
+            self._refuse(approver, request, trace_id,
+                         RequestStateError("stored arguments or evidence list "
+                                           "do not match the evidence"))
 
         self._note(approver, request, "approval.granted", trace_id)
         request = replace(request, status="approved", note=f"approved by {approver.user_id}")
@@ -153,7 +171,8 @@ class Harness:
         self._note(approver, request, "approval.rejected", trace_id, reason)
         request = replace(request, status="rejected", note=reason)
         self._approvals.save(request)
-        return request
+        # Rejecting needs no evidence, so none is handed back.
+        return replace(request, findings=(), evidence_summary=(), conditions=())
 
     def read_audit(self, token: str) -> tuple[list[dict], tuple[bool, int | None]]:
         """Records and chain status, for auditors only."""
@@ -205,11 +224,23 @@ class Harness:
     def _check_approver(self, person: Principal, request: ApprovalRequest,
                         trace_id: str) -> None:
         decision = self._policy.authorize_approval(
-            person, self._gateway.spec(request.tool), request.args)
+            person, self._gateway.spec(WRITE_TOOL), request.args)
         if not decision.allowed:
             self._refuse(person, request, trace_id, NotPermitted(decision.reason))
 
+    def _check_evidence(self, person: Principal, request: ApprovalRequest,
+                        trace_id: str) -> None:
+        """Nobody sees or approves evidence they could not read themselves today."""
+        for item in request.evidence_calls:
+            decision = self._policy.authorize(
+                person, self._gateway.spec(item["tool"]), item["args"])
+            if not decision.allowed:
+                self._refuse(person, request, trace_id,
+                             NotPermitted(f"evidence you may not see: {decision.reason}"))
+
     def _check_args(self, person: Principal, request: ApprovalRequest, trace_id: str) -> None:
+        if request.tool != WRITE_TOOL:
+            self._refuse(person, request, trace_id, RequestStateError("not a work order request"))
         if digest(dict(request.args)) != request.args_hash:
             self._refuse(person, request, trace_id,
                          RequestStateError("arguments were changed after the request"))

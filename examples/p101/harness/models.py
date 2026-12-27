@@ -154,6 +154,7 @@ class ApprovalRequest:
     conditions: tuple[str, ...]
     findings: tuple[str, ...]
     evidence_summary: tuple[str, ...]
+    evidence_calls: tuple[Mapping[str, Any], ...]
     evidence_fingerprint: str
     created_at: str
     expires_at: str

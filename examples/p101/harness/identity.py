@@ -77,7 +77,7 @@ class DemoIdentityProvider:
         user = users.get(user_id)
         if user is None:
             raise AuthenticationError("unknown user")
-        if not user["enabled"]:
+        if user["enabled"] is not True:
             raise AuthenticationError("disabled user")
         return Principal(user_id, tuple(user["roles"]), tuple(user["units"]))
 

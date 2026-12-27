@@ -79,7 +79,7 @@ Layers 1 to 5 sit in the path of every request. Layers 6 to 8 do not answer ques
 | **Responsibility** | One entry point that validates arguments, enforces access, records the call, and normalizes the result. |
 | **Input and output** | Tool call and principal → a [tool result](../templates/tool-result.md) that separates `ok`, `empty`, `denied`, `error`, and `approval_required`. |
 | **Works with** | Called by the runtime. Asks layer 1 for access. Hands writes to layer 5. |
-| **Design notes** | "Nothing found" and "could not check" must never look the same. Report truncation. Do not forward the caller's token to downstream servers: the [MCP security guidance](https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices) prohibits token passthrough. Treat tool descriptions and tool output as untrusted input. The gateway is a single point of failure, so run more than one instance. |
+| **Design notes** | "Nothing found" and "could not check" must never look the same. Report truncation. Do not forward the caller's token to downstream servers: the [MCP security guidance](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices) prohibits token passthrough. Treat tool descriptions and tool output as untrusted input. The gateway is a single point of failure, so run more than one instance. |
 | **On failure** | Return `error` without internal details. Retry reads only within limits. Never blindly retry a write. If the call cannot be recorded, do not make it. |
 
 ### 5. Guardrails and human-in-the-loop
