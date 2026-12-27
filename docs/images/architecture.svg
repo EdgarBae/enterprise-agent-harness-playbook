@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 570" role="img" aria-label="A user request passes identity, runtime, knowledge, tool gateway and guardrails inside the harness. The model sits outside and only proposes steps. Evaluation, lifecycle and cost govern the harness." font-family="-apple-system,Segoe UI,Pretendard,Malgun Gothic,Helvetica,Arial,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475467"/></marker></defs>
+<rect width="1000" height="570" fill="#ffffff"/>
+<rect x="130" y="112" width="660" height="446" rx="12" fill="#f3f5f8"/>
+<text x="150" y="146" font-size="17" font-weight="700" fill="#10263f">Enterprise harness (owned)</text>
+<path d="M106 220H148" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M330 220H368" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M550 220H588" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M770 220H838" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M460 170V82" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M460 270V313" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M680 270V313" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M915 270V313" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="474" y="102" font-size="14" fill="#475467">proposes the next step</text>
+<rect x="10" y="186" width="94" height="68" rx="8" fill="#ffffff" stroke="#c3cad5"/>
+<text x="57.0" y="216.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">User</text>
+<text x="57.0" y="238.0" text-anchor="middle" font-size="14" fill="#475467">or app</text>
+<rect x="350" y="14" width="220" height="64" rx="8" fill="#ffffff" stroke="#c3cad5" stroke-dasharray="5 4"/>
+<text x="460.0" y="42.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">Model (rented)</text>
+<text x="460.0" y="64.0" text-anchor="middle" font-size="14" fill="#475467">reasons, drafts, proposes</text>
+<rect x="150" y="170" width="180" height="100" rx="8" fill="#ffffff" stroke="#c3cad5"/>
+<text x="240.0" y="206.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">1. Identity, access</text>
+<text x="240.0" y="228.0" text-anchor="middle" font-size="14" fill="#475467">who is asking,</text>
+<text x="240.0" y="247.0" text-anchor="middle" font-size="14" fill="#475467">what they may do</text>
+<rect x="370" y="170" width="180" height="100" rx="8" fill="#10263f" stroke="#10263f"/>
+<text x="460.0" y="206.0" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">2. Runtime</text>
+<text x="460.0" y="228.0" text-anchor="middle" font-size="14" fill="#d5dce6">routing, loop,</text>
+<text x="460.0" y="247.0" text-anchor="middle" font-size="14" fill="#d5dce6">limits</text>
+<rect x="590" y="170" width="180" height="100" rx="8" fill="#ffffff" stroke="#c3cad5"/>
+<text x="680.0" y="206.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">4. Tool gateway</text>
+<text x="680.0" y="228.0" text-anchor="middle" font-size="14" fill="#475467">validate, authorize,</text>
+<text x="680.0" y="247.0" text-anchor="middle" font-size="14" fill="#475467">record</text>
+<rect x="370" y="316" width="180" height="92" rx="8" fill="#ffffff" stroke="#c3cad5"/>
+<text x="460.0" y="348.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">3. Knowledge</text>
+<text x="460.0" y="370.0" text-anchor="middle" font-size="14" fill="#475467">names, relationships,</text>
+<text x="460.0" y="389.0" text-anchor="middle" font-size="14" fill="#475467">rules</text>
+<rect x="590" y="316" width="180" height="92" rx="8" fill="#ffffff" stroke="#c3cad5"/>
+<text x="680.0" y="348.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">5. Guardrails</text>
+<text x="680.0" y="370.0" text-anchor="middle" font-size="14" fill="#475467">check evidence,</text>
+<text x="680.0" y="389.0" text-anchor="middle" font-size="14" fill="#475467">ask a person</text>
+<rect x="840" y="170" width="150" height="100" rx="8" fill="#ffffff" stroke="#c3cad5"/>
+<text x="915.0" y="216.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">Tool servers</text>
+<text x="915.0" y="238.0" text-anchor="middle" font-size="14" fill="#475467">MCP or API</text>
+<rect x="840" y="316" width="150" height="92" rx="8" fill="#ffffff" stroke="#c3cad5"/>
+<text x="915.0" y="348.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">Systems</text>
+<text x="915.0" y="370.0" text-anchor="middle" font-size="14" fill="#475467">ERP, production,</text>
+<text x="915.0" y="389.0" text-anchor="middle" font-size="14" fill="#475467">maintenance</text>
+<text x="150" y="448" font-size="14" fill="#475467">Decides what may be released, what it may spend, and when it must stop</text>
+<rect x="150" y="462" width="200" height="78" rx="8" fill="#e4e9f0" stroke="#e4e9f0"/>
+<text x="250.0" y="497.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">6. Evaluation</text>
+<text x="250.0" y="519.0" text-anchor="middle" font-size="14" fill="#475467">and observability</text>
+<rect x="360" y="462" width="200" height="78" rx="8" fill="#e4e9f0" stroke="#e4e9f0"/>
+<text x="460.0" y="497.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">7. Lifecycle</text>
+<text x="460.0" y="519.0" text-anchor="middle" font-size="14" fill="#475467">and governance</text>
+<rect x="570" y="462" width="200" height="78" rx="8" fill="#e4e9f0" stroke="#e4e9f0"/>
+<text x="670.0" y="497.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">8. Cost</text>
+<text x="670.0" y="519.0" text-anchor="middle" font-size="14" fill="#475467">and resources</text>
+</svg>

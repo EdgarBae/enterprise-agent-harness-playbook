@@ -1,0 +1,11 @@
+{
+  "users": {
+    "planner": {"roles": ["maintenance_planner"], "units": ["U11", "U12", "U13"], "enabled": true},
+    "planner_u13": {"roles": ["maintenance_planner"], "units": ["U13"], "enabled": true},
+    "maintainer": {"roles": ["maintainer"], "units": ["U11", "U12", "U13"], "enabled": true},
+    "manager": {"roles": ["maintenance_manager"], "units": ["U11", "U12", "U13"], "enabled": true},
+    "auditor": {"roles": ["auditor"], "units": [], "enabled": true},
+    "guest": {"roles": [], "units": [], "enabled": true},
+    "former_employee": {"roles": ["maintenance_planner"], "units": ["U11", "U12", "U13"], "enabled": false}
+  }
+}

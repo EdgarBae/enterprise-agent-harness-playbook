@@ -1,0 +1,20 @@
+{
+  "roles": {
+    "maintenance_planner": {
+      "may_call": ["get_maintenance", "get_spare_parts", "get_production_plan", "create_work_order"],
+      "may_approve": []
+    },
+    "maintainer": {
+      "may_call": ["get_maintenance", "get_spare_parts"],
+      "may_approve": []
+    },
+    "maintenance_manager": {
+      "may_call": ["get_maintenance", "get_spare_parts", "get_production_plan"],
+      "may_approve": ["create_work_order"]
+    },
+    "auditor": {
+      "may_call": ["read_audit_log"],
+      "may_approve": []
+    }
+  }
+}

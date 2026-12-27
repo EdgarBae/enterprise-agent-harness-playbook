@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 570" role="img" aria-label="사용자의 요청은 Harness 안의 신원, 실행, 지식, 도구 게이트웨이, 안전장치를 지난다. 모델은 바깥에서 다음 단계를 제안하기만 한다. 평가, 단계 관리, 비용이 전체를 관리한다." font-family="-apple-system,Segoe UI,Pretendard,Malgun Gothic,Helvetica,Arial,sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475467"/></marker></defs>
+<rect width="1000" height="570" fill="#ffffff"/>
+<rect x="130" y="112" width="660" height="446" rx="12" fill="#f3f5f8"/>
+<text x="150" y="146" font-size="17" font-weight="700" fill="#10263f">Enterprise Harness (회사가 소유)</text>
+<path d="M106 220H148" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M330 220H368" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M550 220H588" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M770 220H838" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M460 170V82" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M460 270V313" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M680 270V313" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#a)" marker-start="url(#a)"/>
+<path d="M915 270V313" fill="none" stroke="#475467" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="474" y="102" font-size="14" fill="#475467">다음 단계를 제안</text>
+<rect x="10" y="186" width="94" height="68" rx="8" fill="#ffffff" stroke="#c3cad5"/>
+<text x="57.0" y="216.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">사용자</text>
+<text x="57.0" y="238.0" text-anchor="middle" font-size="14" fill="#475467">또는 앱</text>
+<rect x="350" y="14" width="220" height="64" rx="8" fill="#ffffff" stroke="#c3cad5" stroke-dasharray="5 4"/>
+<text x="460.0" y="42.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">모델 (빌려 씀)</text>
+<text x="460.0" y="64.0" text-anchor="middle" font-size="14" fill="#475467">해석하고 제안함</text>
+<rect x="150" y="170" width="180" height="100" rx="8" fill="#ffffff" stroke="#c3cad5"/>
+<text x="240.0" y="206.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">1. 신원과 권한</text>
+<text x="240.0" y="228.0" text-anchor="middle" font-size="14" fill="#475467">누가 묻고</text>
+<text x="240.0" y="247.0" text-anchor="middle" font-size="14" fill="#475467">무엇을 해도 되는가</text>
+<rect x="370" y="170" width="180" height="100" rx="8" fill="#10263f" stroke="#10263f"/>
+<text x="460.0" y="206.0" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">2. 실행과 흐름</text>
+<text x="460.0" y="228.0" text-anchor="middle" font-size="14" fill="#d5dce6">질문 나누기,</text>
+<text x="460.0" y="247.0" text-anchor="middle" font-size="14" fill="#d5dce6">반복, 한도</text>
+<rect x="590" y="170" width="180" height="100" rx="8" fill="#ffffff" stroke="#c3cad5"/>
+<text x="680.0" y="206.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">4. 도구 게이트웨이</text>
+<text x="680.0" y="228.0" text-anchor="middle" font-size="14" fill="#475467">인자 확인, 권한 검사,</text>
+<text x="680.0" y="247.0" text-anchor="middle" font-size="14" fill="#475467">기록</text>
+<rect x="370" y="316" width="180" height="92" rx="8" fill="#ffffff" stroke="#c3cad5"/>
+<text x="460.0" y="348.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">3. 맥락과 지식</text>
+<text x="460.0" y="370.0" text-anchor="middle" font-size="14" fill="#475467">이름, 관계,</text>
+<text x="460.0" y="389.0" text-anchor="middle" font-size="14" fill="#475467">판단 규칙</text>
+<rect x="590" y="316" width="180" height="92" rx="8" fill="#ffffff" stroke="#c3cad5"/>
+<text x="680.0" y="348.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">5. 안전장치와 승인</text>
+<text x="680.0" y="370.0" text-anchor="middle" font-size="14" fill="#475467">근거 확인,</text>
+<text x="680.0" y="389.0" text-anchor="middle" font-size="14" fill="#475467">사람의 승인</text>
+<rect x="840" y="170" width="150" height="100" rx="8" fill="#ffffff" stroke="#c3cad5"/>
+<text x="915.0" y="216.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">도구 서버</text>
+<text x="915.0" y="238.0" text-anchor="middle" font-size="14" fill="#475467">MCP 또는 API</text>
+<rect x="840" y="316" width="150" height="92" rx="8" fill="#ffffff" stroke="#c3cad5"/>
+<text x="915.0" y="348.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">사내 시스템</text>
+<text x="915.0" y="370.0" text-anchor="middle" font-size="14" fill="#475467">ERP, 생산,</text>
+<text x="915.0" y="389.0" text-anchor="middle" font-size="14" fill="#475467">정비</text>
+<text x="150" y="448" font-size="14" fill="#475467">무엇을 공개하고, 얼마까지 쓰고, 언제 멈출지 정한다</text>
+<rect x="150" y="462" width="200" height="78" rx="8" fill="#e4e9f0" stroke="#e4e9f0"/>
+<text x="250.0" y="497.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">6. 평가와 관측</text>
+<text x="250.0" y="519.0" text-anchor="middle" font-size="14" fill="#475467">맞게 했는가</text>
+<rect x="360" y="462" width="200" height="78" rx="8" fill="#e4e9f0" stroke="#e4e9f0"/>
+<text x="460.0" y="497.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">7. 단계 관리</text>
+<text x="460.0" y="519.0" text-anchor="middle" font-size="14" fill="#475467">누가 책임지는가</text>
+<rect x="570" y="462" width="200" height="78" rx="8" fill="#e4e9f0" stroke="#e4e9f0"/>
+<text x="670.0" y="497.0" text-anchor="middle" font-size="16" font-weight="700" fill="#10263f">8. 비용과 자원</text>
+<text x="670.0" y="519.0" text-anchor="middle" font-size="14" fill="#475467">어디에 쓰는가</text>
+</svg>

@@ -1,0 +1,54 @@
+# Tool Registry
+#
+# Purpose:  the list of operations agents may call, with their risk and contract.
+# Use when: before connecting a tool to the gateway. Search here first: the tool may already exist.
+# Owner:    platform team for the list, system team for each tool.
+# Review:   when the source system changes, or when error or denial rates move.
+#
+# Every value below is a fictional example. This is an excerpt: one read tool and one write tool.
+
+tools:
+  - id: get_maintenance
+    description: Returns inspection history for one piece of equipment, newest first
+    use_for: [last inspection date, latest vibration, estimated repair days]
+    not_for: [spare part stock, future schedule]     # helps a model choose between similar tools
+    server: maintenance
+    owner: maintenance systems team
+    effect: read                # read | write
+    risk: low                   # low | medium | high
+    data_class: internal
+    arguments:
+      equipment_id: {type: string, required: true, pattern: "canonical equipment id"}
+    resource_argument: equipment_id    # the argument that decides access scope
+    result: tool-result.md
+    timeout_seconds: 10
+    retry: up to 2 times
+
+  - id: create_work_order
+    description: Creates a maintenance work order
+    use_for: [scheduling approved maintenance]
+    not_for: [changing or cancelling an existing order]
+    server: work-orders
+    owner: maintenance systems team
+    effect: write
+    risk: high
+    data_class: internal
+    arguments:
+      equipment_id: {type: string, required: true}
+      month: {type: string, required: true, pattern: YYYY-MM}
+      duration_days: {type: integer, required: true}
+    resource_argument: equipment_id
+    result: tool-result.md
+    approval_policy: AP-02
+    idempotency_key: approval request id     # the same request can never create two orders
+    timeout_seconds: 30
+    retry: never. Look up the order by idempotency key first
+    undo: cancel the order in the maintenance system
+
+# Before registering a tool
+#   [ ] No existing tool reads the same source for the same purpose
+#   [ ] An authorized user succeeds and an unauthorized user is denied. Both were tested
+#   [ ] Empty, denied, and failed results are distinguishable
+#   [ ] Truncated results say so
+#   [ ] Units and the as-of time are in the result
+#   [ ] Error messages contain no hosts, queries, or credentials

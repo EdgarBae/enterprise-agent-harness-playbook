@@ -1,0 +1,43 @@
+# Data Source Catalog
+#
+# Purpose:  tells an agent, and the people who maintain it, which source answers which question.
+# Use when: before an agent reads a table, API, or document set.
+# Owner:    the business owner of the data. The data team keeps the technical fields current.
+# Review:   when the source schema, refresh schedule, or owner changes.
+#
+# Every value below is a fictional example. This is an excerpt: one source of several.
+
+sources:
+  - id: production_plan              # stays the same if the table moves
+    title: Monthly production plan
+    answers:
+      - How many days can unit U11 be stopped next month?
+    does_not_answer:                 # similar questions that belong to another source
+      - "How much did U11 produce last month? (use production_actual)"
+
+    system_of_record: production planning system
+    access: get_production_plan      # tool id. Agents never connect to the source directly
+    grain: one row per process unit per month
+    refresh: first working day of each month
+    max_age_days: 45                 # older than this, do not use it for a decision
+    history_from: 2029-01
+
+    owner: production planning lead
+    data_class: internal
+    contains_personal_data: false
+    scope_field: process_id          # used to limit rows by the user's units
+    status: active                   # active | deprecated (name the replacement)
+
+    fields:
+      - name: stoppable_days
+        meaning: Days the unit can stop without missing the monthly plan
+        unit: days
+        caution: Excludes the annual turnaround
+      - name: process_id
+        meaning: Process unit id
+        maps_to: canonical process unit id
+
+    checks:                          # compared with the system of record
+      - Row count per month matches
+      - Total planned output per month matches
+      - process_id is never empty

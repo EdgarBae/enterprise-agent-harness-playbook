@@ -1,0 +1,8 @@
+{
+  "virtual_today": "2031-03-15",
+  "sources": {
+    "maintenance": {"as_of": "2031-03-14", "max_age_days": 14},
+    "spare_parts": {"as_of": "2031-03-13", "max_age_days": 30},
+    "production_plan": {"as_of": "2031-03-01", "max_age_days": 45}
+  }
+}

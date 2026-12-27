@@ -1,0 +1,14 @@
+alias,system,standard_id
+P-101,standard,P-101
+P101,maintenance,P-101
+11P101,operations,P-101
+PUMP-101,purchasing,P-101
+P-102,standard,P-102
+P102,maintenance,P-102
+11P102,operations,P-102
+E-201,standard,E-201
+12E201,operations,E-201
+E-202,standard,E-202
+12E202,operations,E-202
+K-301,standard,K-301
+13K301,operations,K-301

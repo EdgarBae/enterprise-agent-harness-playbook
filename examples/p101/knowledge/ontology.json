@@ -1,0 +1,40 @@
+{
+  "concepts": {
+    "equipment": {
+      "P-101": "feed transfer pump",
+      "P-102": "feed transfer standby pump",
+      "E-201": "cooling heat exchanger",
+      "E-202": "trim cooler",
+      "K-301": "gas compressor"
+    },
+    "process": {"U11": "feed unit", "U12": "cooling unit", "U13": "compression unit"},
+    "product": {"PR-A": "fictional product A", "PR-B": "fictional product B", "PR-C": "fictional product C"}
+  },
+  "relations": [
+    {"from": "P-101", "type": "part_of", "to": "U11"},
+    {"from": "P-102", "type": "part_of", "to": "U11"},
+    {"from": "E-201", "type": "part_of", "to": "U12"},
+    {"from": "E-202", "type": "part_of", "to": "U12"},
+    {"from": "K-301", "type": "part_of", "to": "U13"},
+    {"from": "U11", "type": "makes", "to": "PR-A"},
+    {"from": "U12", "type": "makes", "to": "PR-B"},
+    {"from": "U13", "type": "makes", "to": "PR-C"},
+    {"from": "P-102", "type": "standby_for", "to": "P-101"}
+  ],
+  "rules": {
+    "spare_parts": {
+      "text": "All required spare parts must be in stock. A shortage is conditional only if the part arrives before next month starts.",
+      "basis": "Equipment opened without the parts cannot be reassembled."
+    },
+    "stop_window": {
+      "text": "Stoppable days must be at least the estimated maintenance days plus the margin. If short, it is conditional only when a healthy standby exists.",
+      "basis": "The margin keeps the production plan safe if the job runs long.",
+      "margin_days": 1
+    },
+    "standby_health": {
+      "text": "A standby is healthy when its latest vibration is at or below the limit.",
+      "basis": "An unstable standby can stop the process during changeover.",
+      "vibration_limit_mm_s": 4.5
+    }
+  }
+}

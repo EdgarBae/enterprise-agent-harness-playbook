@@ -1,0 +1,42 @@
+# Agent Registry
+#
+# Purpose:  one place that says which agents exist, who owns them, what they can do, and what they cost.
+# Use when: before an agent is shared with anyone other than its author.
+# Owner:    agent operations. Each entry is kept current by the agent's owner.
+# Review:   when the owner changes, after 90 days without use, or after an unexpected cost increase.
+#
+# Every value below is a fictional example.
+
+agents:
+  - id: maintenance-planner
+    name: Maintenance planning assistant
+    purpose: Says whether equipment can be taken down next month, with evidence
+    not_for: [safety clearance, emergency shutdown decisions]
+    tier: department            # personal | department | company  (see app-tiers.md)
+    stage: pilot                # see agent-lifecycle.md
+
+    owner: maintenance planning lead     # accountable for results. A role or a person, never a team alias.
+    backup_owner: maintenance manager
+    can_suspend: [platform on-call, maintenance manager]
+
+    trigger: interactive        # interactive | scheduled | event
+    runs_as: requesting user    # requesting user | dedicated service identity
+    model_tier: mid
+    model_reason: Decisions come from written rules, so the most expensive tier adds no value
+
+    tools:                      # ids from tool-registry.yaml
+      read: [get_maintenance, get_spare_parts, get_production_plan]
+      write: [create_work_order]
+    data_sources: [maintenance, spare_parts, production_plan]   # ids from data-source-catalog.yaml
+    approval_policy: AP-02      # id from approval-policy.md
+
+    budget: maintenance-ai-project       # line in token-budget.md
+    limits: {max_steps: 6, max_tool_calls: 12}
+
+    evaluation:
+      dataset: maintenance-planning
+      last_run: 2031-03-10
+      result: 20 of 20 passed
+    released_version: "0.2"        # 0.3 is waiting for sign-off, see release-checklist.md
+    last_used: 2031-03-14
+    next_review: 2031-06-01
